@@ -22,7 +22,8 @@
   --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
 }
 * { box-sizing:border-box }
-body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased }
+input,textarea,select { -webkit-user-select:text; user-select:text }
+body { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased }
 button,input { font:inherit }
 button { cursor:pointer; color:inherit; -webkit-tap-highlight-color:transparent }
 button:focus-visible,input:focus-visible { outline:3px solid #d78858; outline-offset:3px }
@@ -242,16 +243,30 @@ html { touch-action:manipulation; -webkit-text-size-adjust:100% }
   .progress-label { margin:0; gap:8px }
   .progress-track { width:96px }
   .progress-sub { margin:0; flex-wrap:nowrap; gap:10px }
-  .layout { gap:14px }
-  .practice-card { display:grid; grid-template-columns:minmax(0,1fr) 224px; grid-template-areas:"head head" "opts opts" "stage side" "stage tools" "stage ."; column-gap:14px; row-gap:8px; align-content:start; padding:12px 14px }
-  .practice-head { grid-area:head; margin:0 }
-  .sound-options { grid-area:opts; margin:0 }
-  .stage { grid-area:stage; padding:12px }
-  .instruction { grid-area:side; margin:0; align-self:start }
-  .toolbar { grid-area:tools; margin:0; flex-direction:column; align-items:stretch; gap:8px; align-self:start }
-  .toolbar .btn { width:100%; justify-content:flex-start }
-  .toolbar .next { margin-left:0; justify-content:center }
-  .board-frame { width:min(100%,540px,calc(100vh - 262px)); width:min(100%,540px,calc(100dvh - 262px)) }
+  .offline { display:none }
+  /* 进度条放进顶栏中间，省出一行给写字格 */
+  .page-intro { position:absolute; top:7px; left:190px; margin:0; z-index:5 }
+  .progress-track { width:64px !important }
+  .footer-note { display:none }
+  .page-intro h1 { display:none }
+  .layout { gap:12px; grid-template-columns:minmax(0,2.1fr) minmax(270px,.9fr) }
+  .practice-card { display:grid; grid-template-columns:max-content minmax(0,1fr) max-content 86px; grid-template-areas:"head inst opts opts" "stage stage stage tools"; column-gap:10px; row-gap:8px; align-items:center; padding:10px 12px }
+  .practice-head { grid-area:head; margin:0; justify-content:flex-start; gap:10px }
+  .mini-glyph { width:40px; height:40px; font-size:26px; border-radius:12px }
+  .current-name { font-size:16px }
+  .step-pill { padding:6px 10px; font-size:12px }
+  .sound-options { grid-area:opts; margin:0; justify-content:flex-end }
+  #soundStatus { display:none }
+  .instruction { grid-area:inst; margin:0; min-height:0; padding:5px 10px; gap:8px; border-radius:11px }
+  .instruction .hint-icon { width:26px; height:26px; border-radius:8px }
+  .instruction p { font-size:13px; line-height:1.35 }
+  .stage { grid-area:stage; padding:6px; border-radius:14px; align-self:stretch }
+  .stage-tag { display:none }
+  .toolbar { grid-area:tools; margin:0; flex-direction:column; align-items:stretch; gap:10px; align-self:center }
+  .toolbar .btn { width:100%; min-height:66px; flex-direction:column; justify-content:center; gap:4px; padding:6px 4px; font-size:13px; line-height:1.2; text-align:center }
+  .toolbar .btn .icon { width:22px; height:22px }
+  .toolbar .next { margin-left:0 }
+  .board-frame { width:min(100%,760px,calc(100vh - 172px)); width:min(100%,760px,calc(100dvh - 172px)) }
   .side-card { padding:14px 16px }
   .character-grid { margin:12px 0 }
 }
@@ -356,15 +371,6 @@ html { touch-action:manipulation; -webkit-text-size-adjust:100% }
           <button class="page-btn" id="pageNext">下一页</button>
         </div>
         <button class="btn add-btn" id="addBtn"><svg class="icon"><use href="#i-plus"/></svg>添加汉字</button>
-      </section>
-      <section class="tip-card">
-        <div class="tip-title"><span class="tip-icon"><svg class="icon"><use href="#i-bulb"/></svg></span><h2>练习小贴士</h2></div>
-        <ol class="tip-list">
-          <li><span class="tip-num">1</span><span>先看圆点和箭头，找到起笔位置。</span></li>
-          <li><span class="tip-num">2</span><span>用手指沿虚线写，抬手完成一笔。</span></li>
-          <li><span class="tip-num">3</span><span>写对后会变成标准笔形，再写下一笔。</span></li>
-          <li><span class="tip-num">4</span><span>每日练习写完一个字，会自动换到下一个。</span></li>
-        </ol>
       </section>
     </aside>
   </div>
