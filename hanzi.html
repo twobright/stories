@@ -1664,22 +1664,42 @@ function stopVoice() {
     window.speechSynthesis.cancel(); speakingSynth=false;
   }
 }
+// ---- 声音：优先用 <audio> 元素播放（iPad 上不受静音模式影响，和故事页一样能出声），
+// 失败再用 WebAudio，最后用系统朗读（故事页用的就是系统朗读）。地址加 ?debug=1 可在屏幕左下角看声音日志。
+let mediaEl=null;
+const AUDIO_DEBUG=/[?&]debug=1/.test(location.search);
+function dbg(msg) {
+  if (!AUDIO_DEBUG) return;
+  let box=document.getElementById("audioDebug");
+  if (!box) {
+    box=document.createElement("pre"); box.id="audioDebug";
+    box.style.cssText="position:fixed;left:6px;bottom:6px;z-index:999;width:46vw;max-height:42vh;overflow:auto;margin:0;background:rgba(0,0,0,.8);color:#9f9;font:11px/1.35 monospace;padding:6px 8px;border-radius:8px;white-space:pre-wrap;pointer-events:none";
+    document.body.appendChild(box);
+    box.textContent="UA "+navigator.userAgent+"\naudioSession "+(navigator.audioSession?navigator.audioSession.type:"无")+"\n";
+  }
+  box.textContent=new Date().toTimeString().slice(0,8)+" "+msg+"\n"+box.textContent.slice(0,4000);
+}
 function unlockSound() {
   audioUnlocked=true;
-  // iPad：让网页声音不受静音键影响，并用一段无声音频真正解锁播放
-  try { if (navigator.audioSession) navigator.audioSession.type="playback"; } catch (_) {}
-  try { const hush=new Audio("data:audio/mpeg;base64,"+SILENT_MP3); hush.volume=.01; hush.play().catch(()=>{}); } catch (_) {}
+  try { if (navigator.audioSession) navigator.audioSession.type="playback"; } catch (e) { dbg("audioSession 设置失败 "+e); }
+  if (!mediaEl) {
+    mediaEl=new Audio(); mediaEl.preload="auto"; mediaEl.setAttribute("playsinline","");
+    mediaEl.addEventListener("error",()=>dbg("audio 元素出错 code="+(mediaEl.error&&mediaEl.error.code)));
+  }
+  mediaEl.src="data:audio/mpeg;base64,"+SILENT_MP3; mediaEl.volume=1;
+  mediaEl.play().then(()=>dbg("解锁 audio 元素 成功")).catch(e=>dbg("解锁 audio 元素 失败 "+e.name));
   const Context=window.AudioContext || window.webkitAudioContext;
   if (!voiceContext && Context && !webAudioFailed) {
-    try { voiceContext=new Context(); } catch (_) { webAudioFailed=true; }
+    try { voiceContext=new Context(); } catch (e) { webAudioFailed=true; dbg("AudioContext 创建失败 "+e); }
   }
   if (voiceContext) {
     try {
       const silent=voiceContext.createBufferSource();
       silent.buffer=voiceContext.createBuffer(1,1,22050); silent.connect(voiceContext.destination); silent.start(0);
     } catch (_) {}
-    if (voiceContext.state!=="running") voiceContext.resume().catch(()=>{});
+    if (voiceContext.state!=="running") voiceContext.resume().then(()=>dbg("AudioContext "+voiceContext.state)).catch(e=>dbg("AudioContext resume 失败 "+e.name));
   }
+  dbg("unlockSound 完成 audioSession="+(navigator.audioSession?navigator.audioSession.type:"无"));
   soundStatus();
 }
 function decodeVoice(key) {
@@ -1692,44 +1712,52 @@ function decodeVoice(key) {
     },reject);
   });
 }
+function speakSynth(key,text) {
+  if (!("speechSynthesis" in window && "SpeechSynthesisUtterance" in window)) { soundStatus("此字需要设备的中文朗读语音"); dbg("没有系统朗读"); return; }
+  const utterance=new SpeechSynthesisUtterance(text || key);
+  utterance.lang="zh-CN"; utterance.rate=.85;
+  const voices=window.speechSynthesis.getVoices();
+  const voice=voices.find(v=>/^zh[-_]CN$/i.test(v.lang)) || voices.find(v=>/^zh/i.test(v.lang));
+  if (voice) utterance.voice=voice;
+  speakingSynth=true;
+  utterance.onend=()=>{ speakingSynth=false; };
+  utterance.onerror=e=>{ speakingSynth=false; dbg("系统朗读失败 "+(e.error||"")); soundStatus("此字需要设备的中文朗读语音"); };
+  window.speechSynthesis.speak(utterance); dbg("系统朗读 "+(text||key));
+}
 async function playVoice(key,explicit=false) {
   if (!explicit && (!autoRead || !audioUnlocked)) return;
   const serial=++voiceSerial;
   stopVoice();
   const clip=VOICE_DATA[key];
-  if (clip) {
-    if (voiceContext && !webAudioFailed) {
-      try {
-        if (voiceContext.state!=="running") await voiceContext.resume();
-        const buffer=await decodeVoice(key);
-        if (serial!==voiceSerial) return;
-        const source=voiceContext.createBufferSource();
-        source.buffer=buffer; source.connect(voiceContext.destination);
-        activeSource=source;
-        source.onended=()=>{ if (activeSource===source) activeSource=null; };
-        source.start(); soundStatus(); return;
-      } catch (_) {
-        if (serial!==voiceSerial) return;
-        webAudioFailed=true;
-      }
+  if (!clip) { speakSynth(key); return; }
+  if (mediaEl) {
+    try {
+      mediaEl.src="data:audio/mpeg;base64,"+clip; mediaEl.volume=1;
+      activeAudio=mediaEl;
+      await mediaEl.play();
+      dbg("audio 元素播放 "+key); soundStatus(); return;
+    } catch (e) {
+      if (serial!==voiceSerial) return;
+      activeAudio=null; dbg("audio 元素播放失败 "+e.name+" "+key);
     }
-    const audio=new Audio("data:audio/mpeg;base64,"+clip);
-    activeAudio=audio;
-    try { await audio.play(); soundStatus(); }
-    catch (_) { if (serial===voiceSerial) soundStatus("请再点听读，并检查设备音量"); }
-    return;
   }
-  if ("speechSynthesis" in window && "SpeechSynthesisUtterance" in window) {
-    const utterance=new SpeechSynthesisUtterance(key);
-    utterance.lang="zh-CN"; utterance.rate=.85;
-    const voices=window.speechSynthesis.getVoices();
-    const voice=voices.find(v=>/^zh[-_]CN$/i.test(v.lang)) || voices.find(v=>/^zh/i.test(v.lang));
-    if (voice) utterance.voice=voice;
-    speakingSynth=true;
-    utterance.onend=()=>{ speakingSynth=false; };
-    utterance.onerror=()=>{ speakingSynth=false; soundStatus("此字需要设备的中文朗读语音"); };
-    window.speechSynthesis.speak(utterance);
-  } else soundStatus("此字需要设备的中文朗读语音");
+  if (voiceContext && !webAudioFailed) {
+    try {
+      if (voiceContext.state!=="running") await voiceContext.resume();
+      const buffer=await decodeVoice(key);
+      if (serial!==voiceSerial) return;
+      const source=voiceContext.createBufferSource();
+      source.buffer=buffer; source.connect(voiceContext.destination);
+      activeSource=source;
+      source.onended=()=>{ if (activeSource===source) activeSource=null; };
+      source.start(); dbg("WebAudio 播放 "+key+" state="+voiceContext.state); soundStatus(); return;
+    } catch (e) {
+      if (serial!==voiceSerial) return;
+      webAudioFailed=true; dbg("WebAudio 失败 "+(e&&e.name)+" "+key);
+    }
+  }
+  // 录音都放不出来时，用系统朗读兜底（只读单字，提示语跳过）
+  if (key.length===1) speakSynth(key); else soundStatus("请再点听读，并检查设备音量");
 }
 $("soundBtn").addEventListener("click",()=>{
   unlockSound(); playVoice(current().char,true);
