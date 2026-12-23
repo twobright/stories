@@ -5,7 +5,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#f6f2ea">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -22,10 +22,12 @@
   --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
 }
 * { box-sizing:border-box }
-input,textarea,select { -webkit-user-select:text; user-select:text }
-body { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased }
+*, *::before, *::after { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent }
+input, textarea, select, [contenteditable] { -webkit-user-select:text; user-select:text; -webkit-touch-callout:default }
+html, body { position:fixed; inset:0; width:100%; height:100vh; height:100dvh; overflow:hidden; overscroll-behavior:none }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased; touch-action:none }
 button,input { font:inherit }
-button { cursor:pointer; color:inherit; -webkit-tap-highlight-color:transparent }
+button { cursor:pointer; color:inherit }
 button:focus-visible,input:focus-visible { outline:3px solid #d78858; outline-offset:3px }
 button:disabled { cursor:default; opacity:.48 }
 [hidden] { display:none !important }
@@ -111,7 +113,7 @@ svg.board { display:block; width:100%; height:100%; touch-action:none; user-sele
 .record-stat strong { display:block; font-size:23px; color:var(--ink); margin-top:3px }
 .record-tabs { display:flex; flex-wrap:wrap; gap:7px; margin:14px 0 10px }
 .record-tabs button[aria-pressed="true"] { color:var(--orange-dark); background:var(--peach); border-color:var(--orange) }
-.record-list { border:1px solid var(--line); border-radius:14px; max-height:43vh; overflow:auto }
+.record-list { border:1px solid var(--line); border-radius:14px; max-height:43vh; overflow:auto; touch-action:pan-y; overscroll-behavior:contain; -webkit-overflow-scrolling:touch }
 .record-row { display:flex; align-items:center; flex-wrap:wrap; gap:9px; padding:12px; border-bottom:1px solid var(--line) }
 .record-row:last-child { border-bottom:0 }
 .record-glyph { font:700 30px/1 var(--serif); width:36px; text-align:center; flex:none }
@@ -123,7 +125,6 @@ svg.board { display:block; width:100%; height:100%; touch-action:none; user-sele
 .record-actions .page-btn { min-height:36px }
 .record-note { font-size:12px; color:var(--muted); line-height:1.6; margin:10px 0 }
 .toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:15px }
-.toolbar .next { margin-left:auto }
 .sidebar { display:grid; gap:16px; min-width:0 }
 .side-card { padding:20px }
 .section-title { display:flex; align-items:center; justify-content:space-between; gap:6px }
@@ -152,20 +153,25 @@ h2 { font-size:20px; font-weight:750; letter-spacing:.025em }
 .tip-list li { display:flex; align-items:flex-start; gap:10px; color:#465f4d; font-size:14px; line-height:1.5 }
 .tip-num { flex:none; display:grid; place-items:center; width:22px; height:22px; border:1px solid #a9c4aa; color:#41674d; border-radius:50%; font-size:12px; font-weight:750 }
 .footer-note { text-align:center; margin:20px 0 0; color:#85877a; font-size:12px; letter-spacing:.06em }
-.measure { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; overflow:hidden }
-.overlay { position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; padding:18px; background:rgba(37,44,36,.43); }
+.measure { position:absolute; top:0; left:0; width:1px; height:1px; opacity:0; pointer-events:none; overflow:hidden }
+.overlay { position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; padding:18px; background:rgba(37,44,36,.43); overscroll-behavior:none }
 .overlay.editor { z-index:11 }
-.dialog { width:min(100%,560px); max-height:calc(100dvh - 36px); overflow:auto; background:var(--paper); border:1px solid var(--line); border-radius:22px; padding:22px; box-shadow:0 20px 60px rgba(32,34,26,.22) }
+.board-start { position:absolute; inset:0; margin:auto; z-index:5; width:max(26%,96px); height:max(26%,96px); padding:0; border:0; border-radius:50%; background:var(--orange); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 6px 0 var(--orange-dark),0 12px 26px rgba(82,63,39,.25); animation:boardStartPulse 1.6s ease-in-out infinite; -webkit-tap-highlight-color:transparent }
+.board-start[hidden] { display:none }
+.board-start svg { width:44%; height:44%; margin-left:6%; display:block; fill:currentColor }
+@keyframes boardStartPulse { 0%,100% { transform:scale(1) } 50% { transform:scale(1.06) } }
+@media (prefers-reduced-motion:reduce) { .board-start { animation:none } }
+.dialog { width:min(100%,560px); max-height:calc(100vh - 36px); max-height:calc(100dvh - 36px); overflow:auto; touch-action:pan-y; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; background:var(--paper); border:1px solid var(--line); border-radius:22px; padding:22px; box-shadow:0 20px 60px rgba(32,34,26,.22) }
 .dialog-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px }
 .icon-btn { width:40px; height:40px; padding:0; border:1px solid var(--line); border-radius:12px; display:grid; place-items:center; background:#f6f0e5 }
 .dialog-copy { font-size:14px; color:var(--muted); line-height:1.55; margin-bottom:15px }
 .dialog-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:14px }
-.library-list { border:1px solid var(--line); border-radius:13px; max-height:330px; overflow:auto }
+.library-list { border:1px solid var(--line); border-radius:13px; max-height:330px; overflow:auto; touch-action:pan-y; overscroll-behavior:contain; -webkit-overflow-scrolling:touch }
 .library-row { display:flex; align-items:center; gap:10px; padding:9px 12px; border-bottom:1px solid var(--line) }
 .library-row:last-child { border-bottom:0 }
 .data-notice { margin-top:12px; color:var(--muted); font-size:12px; line-height:1.6 }
 .data-notice summary { cursor:pointer; font-weight:650 }
-.data-notice pre { white-space:pre-wrap; overflow-wrap:anywhere; font:11px/1.5 var(--sans); max-height:200px; overflow:auto }
+.data-notice pre { white-space:pre-wrap; overflow-wrap:anywhere; font:11px/1.5 var(--sans); max-height:200px; overflow:auto; touch-action:pan-y; overscroll-behavior:contain }
 .library-row .row-glyph { font:650 26px/1 var(--serif); width:34px; text-align:center }
 .row-info { flex:1; min-width:0; font-size:13px; color:var(--muted) }
 .row-btn { border:0; background:transparent; padding:8px 5px; color:var(--orange-dark); font-size:13px }
@@ -227,49 +233,66 @@ h2 { font-size:20px; font-weight:750; letter-spacing:.025em }
 .progress-sub .streak { color:var(--orange-dark); font-weight:700 }
 a.btn { text-decoration:none; color:inherit }
 @media (max-width:680px) { .progress-sub { font-size:10px } }
-/* iPad 横屏等较矮的宽屏：一屏放下整个写字区 */
-html { touch-action:manipulation; -webkit-text-size-adjust:100% }
-@media (min-width:900px) and (max-height:1000px) {
-  .top-inner { min-height:54px }
-  .brand-mark { width:36px; height:36px; border-radius:11px }
-  .brand-mark svg { width:24px; height:24px }
-  .brand-name { font-size:18px } .brand-sub { display:none }
-  .topbar .btn { min-height:38px; padding:6px 12px; font-size:14px }
-  .shell { padding:10px 20px 12px }
-  .page-intro { align-items:center; margin-bottom:8px }
-  .eyebrow, .intro-copy { display:none }
-  h1 { font-size:24px; margin:0 }
-  .progress-box { width:auto; display:flex; align-items:center; gap:12px; padding:7px 12px }
-  .progress-label { margin:0; gap:8px }
-  .progress-track { width:96px }
-  .progress-sub { margin:0; flex-wrap:nowrap; gap:10px }
+/* iPad 布局：顶栏压缩，按钮横排在写字格上方，两张卡片等高 */
+html { -webkit-text-size-adjust:100%; text-size-adjust:100% }
+@media (min-width:700px) {
+  .top-inner { min-height:46px }
+  .brand-mark { width:32px; height:32px; border-radius:10px }
+  .brand-mark svg { width:22px; height:22px }
+  .brand-name { font-size:17px } .brand-sub { display:none }
+  .topbar .btn { min-height:34px; padding:4px 10px; font-size:13px; gap:6px }
+  .topbar .btn .icon { width:16px; height:16px }
   .offline { display:none }
-  /* 进度条放进顶栏中间，省出一行给写字格 */
-  .page-intro { position:absolute; top:7px; left:190px; margin:0; z-index:5 }
-  .progress-track { width:64px !important }
-  .footer-note { display:none }
-  .page-intro h1 { display:none }
-  .layout { gap:12px; grid-template-columns:minmax(0,2.1fr) minmax(270px,.9fr) }
-  .practice-card { display:grid; grid-template-columns:max-content minmax(0,1fr) max-content 86px; grid-template-areas:"head inst opts opts" "stage stage stage tools"; column-gap:10px; row-gap:8px; align-items:center; padding:10px 12px }
+  .shell { width:100%; height:calc(100vh - 47px); height:calc(100dvh - 47px); padding:10px 20px 12px; display:flex; flex-direction:column }
+  .eyebrow, .intro-copy, .page-intro h1, .footer-note { display:none }
+  /* 进度条放进顶栏中间 */
+  .page-intro { position:absolute; top:6px; left:190px; margin:0; z-index:5; align-items:center }
+  .progress-box { width:auto; display:flex; align-items:center; gap:12px; padding:5px 12px }
+  .progress-label { margin:0; gap:8px }
+  .progress-track { width:64px }
+  .progress-sub { margin:0; flex-wrap:nowrap; gap:10px }
+  .layout { flex:1; min-height:0; gap:12px }
+  .practice-card { display:grid; grid-template-columns:max-content max-content; grid-template-areas:"head tools" "stage stage"; justify-content:space-between; column-gap:12px; row-gap:8px; align-items:center; align-content:start; padding:10px 12px }
   .practice-head { grid-area:head; margin:0; justify-content:flex-start; gap:10px }
   .mini-glyph { width:40px; height:40px; font-size:26px; border-radius:12px }
   .current-name { font-size:16px }
-  .step-pill { padding:6px 10px; font-size:12px }
-  .sound-options { grid-area:opts; margin:0; justify-content:flex-end }
-  #soundStatus { display:none }
-  .instruction { grid-area:inst; margin:0; min-height:0; padding:5px 10px; gap:8px; border-radius:11px }
-  .instruction .hint-icon { width:26px; height:26px; border-radius:8px }
-  .instruction p { font-size:13px; line-height:1.35 }
   .stage { grid-area:stage; padding:6px; border-radius:14px; align-self:stretch }
   .stage-tag { display:none }
-  .toolbar { grid-area:tools; margin:0; flex-direction:column; align-items:stretch; gap:10px; align-self:center }
-  .toolbar .btn { width:100%; min-height:66px; flex-direction:column; justify-content:center; gap:4px; padding:6px 4px; font-size:13px; line-height:1.2; text-align:center }
-  .toolbar .btn .icon { width:22px; height:22px }
-  .toolbar .next { margin-left:0 }
-  .board-frame { width:min(100%,760px,calc(100vh - 172px)); width:min(100%,760px,calc(100dvh - 172px)) }
-  .side-card { padding:14px 16px }
-  .character-grid { margin:12px 0 }
+  .toolbar { grid-area:tools; margin:0; flex-wrap:nowrap; justify-content:flex-end; gap:8px }
+  .toolbar .btn { height:44px; min-height:44px; padding:0 12px; font-size:14px; gap:5px; flex-direction:row; line-height:1.2 }
+  .toolbar .btn .icon { width:18px; height:18px }
+  .sidebar { display:flex; flex-direction:column; min-width:0; min-height:0 }
+  .side-card { flex:1; min-height:0; display:flex; flex-direction:column; padding:12px; overflow:auto; touch-action:pan-y; overscroll-behavior:contain; -webkit-overflow-scrolling:touch }
+  .side-card > * { flex:none }
+  .side-card h2 { font-size:18px }
+  .section-copy { font-size:13px; margin-top:3px }
+  .group-select { margin-top:8px; min-height:38px }
+  .difficulty-legend { margin-top:8px }
+  .focus-entry { margin-top:8px; min-height:40px }
+  .search-field { margin-top:8px; min-height:38px }
+  .character-grid { grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin:10px 0 }
+  .char-tile { min-height:58px; padding:5px 1px }
+  .char-tile .hanzi { font-size:26px }
+  .add-btn { min-height:38px; height:38px; padding:0 10px; margin-top:auto }
 }
+@media (min-width:900px) and (orientation:landscape) {
+  .layout { display:grid; grid-template-columns:max-content 248px; justify-content:center; align-items:stretch }
+  .practice-card { grid-template-rows:auto 1fr }
+  .board-frame { width:min(760px,calc(100vh - 162px)); width:min(760px,calc(100dvh - 162px)) }
+}
+@media (min-width:900px) and (orientation:landscape) and (max-width:1100px) {
+  .toolbar { gap:6px }
+  .toolbar .btn { padding:0 9px; font-size:13px }
+}
+@media (min-width:700px) and (orientation:portrait) {
+  .layout { display:flex; flex-direction:column; align-items:stretch; gap:10px }
+  .progress-sub { display:none }
+  .practice-card { flex:none }
+  .board-frame { width:min(100%,520px,calc(100vh - 430px)); width:min(100%,520px,calc(100dvh - 430px)) }
+  .sidebar { flex:1 }
+}
+/* 鼓励语、笔画标签、读字开关只隐藏不删除，脚本仍会读写它们 */
+#instruction, #stepPill, .sound-options { display:none !important }
 </style>
 </head>
 <body>
@@ -328,9 +351,15 @@ html { touch-action:manipulation; -webkit-text-size-adjust:100% }
           <div><div class="small-label">当前练习</div><div class="current-name" id="currentName">一 · yī</div></div>
           <button class="sound-btn" id="soundBtn" aria-label="播放当前汉字读音"><svg class="icon"><use href="#i-sound"/></svg>听读</button>
         </div>
-        <div class="step-pill" id="stepPill">第 1 / 1 笔</div>
+        <div class="step-pill" id="stepPill" hidden>第 1 / 1 笔</div>
       </div>
-      <div class="sound-options">
+      <div class="toolbar">
+        <button class="btn subtle" id="resetBtn"><svg class="icon"><use href="#i-reset"/></svg>重写</button>
+        <button class="btn subtle" id="demoBtn"><svg class="icon"><use href="#i-play"/></svg>看演示</button>
+        <button class="btn subtle" id="markBtn"><svg class="icon"><use href="#i-target"/></svg><span id="markLabel">标重点</span></button>
+        <button class="btn primary next" id="nextBtn">下一个<svg class="icon"><use href="#i-next"/></svg></button>
+      </div>
+      <div class="sound-options" hidden>
         <label><input type="checkbox" id="autoRead" checked>自动读字</label>
         <span id="soundStatus" role="status">声音已开启 · 轻点屏幕就会读字</span>
       </div>
@@ -338,18 +367,13 @@ html { touch-action:manipulation; -webkit-text-size-adjust:100% }
         <div class="stage-tag">米 字 格</div>
         <div class="board-frame">
           <svg id="board" class="board" viewBox="0 0 400 400" role="img" aria-label="汉字描写米字格"></svg>
+          <button type="button" class="board-start" id="boardStart" aria-label="开始"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5v19l17-9.5z"/></svg></button>
         </div>
         <div id="celebration" class="celebration" aria-hidden="true"></div>
       </div>
-      <div class="instruction" id="instruction" aria-live="polite">
+      <div class="instruction" id="instruction" aria-live="polite" hidden>
         <span class="hint-icon"><svg class="icon" id="hintIcon"><use href="#i-pen"/></svg></span>
         <p id="hintText">从圆点起笔，沿箭头方向写。</p>
-      </div>
-      <div class="toolbar">
-        <button class="btn subtle" id="resetBtn"><svg class="icon"><use href="#i-reset"/></svg>重写</button>
-        <button class="btn subtle" id="demoBtn"><svg class="icon"><use href="#i-play"/></svg>看演示</button>
-        <button class="btn subtle" id="markBtn"><svg class="icon"><use href="#i-target"/></svg><span id="markLabel">标重点</span></button>
-        <button class="btn primary next" id="nextBtn">下一个<svg class="icon"><use href="#i-next"/></svg></button>
       </div>
     </section>
     <aside class="sidebar">
@@ -1646,13 +1670,12 @@ function toast(message) {
 }
 // Built-in recordings work offline. Device speech is used for newly added characters.
 const VOICE_DATA=JSON.parse($("voiceData").textContent);
-const AUTO_READ_KEY="brush-island-auto-read-v2";
 const SILENT_MP3="SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYyLjMuMTAwAAAAAAAAAAAAAAD/4zjAAAAAAAAAAAAASW5mbwAAAA8AAAAGAAACiABxcXFxcXFxcXFxcXFxcXFxjo6Ojo6Ojo6Ojo6Ojo6Ojo6qqqqqqqqqqqqqqqqqqqqqx8fHx8fHx8fHx8fHx8fHx8fj4+Pj4+Pj4+Pj4+Pj4+Pj4/////////////////////8AAAAATGF2YzYyLjExAAAAAAAAAAAAAAAAJANwAAAAAAAAAoif1QiXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/4xjEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/4xjEOwAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/4xjEdgAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/4xjEsQAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/4xjExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/4xjExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=";
-let autoRead=readStore(AUTO_READ_KEY,true)!==false, audioUnlocked=false;
+const autoRead=true; // 读字始终开启，不读取也不保存本机设置
+let audioUnlocked=false;
 let voiceContext=null, activeSource=null, activeAudio=null, speakingSynth=false, voiceSerial=0;
 let webAudioFailed=false;
 const voiceBuffers=new Map();
-$("autoRead").checked=autoRead;
 function soundStatus(message=null) {
   $("soundStatus").textContent=message || (audioUnlocked?
     (autoRead?"已开启 · 换字自动读":"已开启 · 手动听读"):(autoRead?"声音已开启 · 轻点屏幕就会读字":"自动读字已关闭"));
@@ -1762,21 +1785,63 @@ async function playVoice(key,explicit=false) {
 $("soundBtn").addEventListener("click",()=>{
   unlockSound(); playVoice(current().char,true);
 });
-$("autoRead").addEventListener("change",()=>{
-  autoRead=$("autoRead").checked; writeStore(AUTO_READ_KEY,autoRead);
-  if (autoRead) { unlockSound(); playVoice(current().char); }
-  else { voiceSerial++; stopVoice(); soundStatus(); }
-});
 // 浏览器要求「碰一下」才允许出声：手指在格子里写字不会产生 click，
 // 所以监听所有触碰/点击；第一次触碰就解锁并读出当前的字，之后换字自动读。
 function ensureAudio(ev) {
+  if (ev.target instanceof Element && ev.target.closest("#boardStart")) return;
   const first=!audioUnlocked;
-  if (first) unlockSound();
+  if (first) { unlockSound(); $("boardStart").hidden=true; }
   else if (voiceContext && voiceContext.state!=="running") voiceContext.resume().catch(()=>{});
   const onSoundControl=ev.target instanceof Element && ev.target.closest("#soundBtn, #autoRead");
   if (first && autoRead && !onSoundControl) playVoice(current().char);
 }
 for (const type of ["touchend","pointerup","click","keydown"]) document.addEventListener(type,ensureAudio,{capture:true,passive:true});
+// 开始按钮：在写字格中央，点一下就在手势里解锁声音并读出当前的字
+let startedAt=0;
+function showStart() { $("boardStart").hidden=false; startedAt=0; }
+function startFromButton(ev) {
+  const btn=$("boardStart");
+  if (btn.hidden || startedAt) return;
+  startedAt=Date.now();
+  ev.stopPropagation();
+  if (ev.cancelable) ev.preventDefault();
+  unlockSound(); playVoice(current().char,true);
+  btn.hidden=true; dbg("开始按钮已点击 "+current().char);
+}
+for (const type of ["touchend","pointerup","click"]) $("boardStart").addEventListener(type,startFromButton);
+// 点击后紧跟的合成 click 不能落到下面的按钮或写字格
+window.addEventListener("click",ev=>{
+  if (startedAt && Date.now()-startedAt<700) { ev.stopPropagation(); ev.preventDefault(); }
+},true);
+document.addEventListener("visibilitychange",()=>{
+  if (document.visibilityState==="visible" && audioUnlocked && voiceContext && voiceContext.state!=="running" && $("boardStart").hidden) showStart();
+});
+// 禁止复制/选中：输入框以外不允许选字，也不弹系统菜单
+function isEditable(t) {
+  if (t && t.nodeType===3) t=t.parentElement;
+  return t instanceof Element && !!t.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+}
+for (const type of ["selectstart","contextmenu"]) document.addEventListener(type,ev=>{ if (!isEditable(ev.target)) ev.preventDefault(); },{capture:true});
+// 页面固定：禁止缩放手势、非滚动区域的拖动和双击缩放（写字格用 Pointer Events，不受影响）
+const SCROLL_AREAS=".dialog, .record-list, .library-list, .data-notice pre, .side-card";
+for (const type of ["gesturestart","gesturechange","gestureend"]) document.addEventListener(type,ev=>ev.preventDefault(),{capture:true,passive:false});
+document.addEventListener("touchmove",ev=>{
+  let t=ev.target; if (t && t.nodeType===3) t=t.parentElement;
+  if (t instanceof Element) {
+    if (t.closest("#board")) return;
+    for (let el=t.closest(SCROLL_AREAS); el; el=el.parentElement && el.parentElement.closest(SCROLL_AREAS)) {
+      if (el.scrollHeight>el.clientHeight+1) return;
+    }
+  }
+  if (ev.cancelable) ev.preventDefault();
+},{capture:true,passive:false});
+let lastTouchEnd=0;
+document.addEventListener("touchend",ev=>{
+  const now=Date.now();
+  const t=ev.target instanceof Element?ev.target:null;
+  if (now-lastTouchEnd<300 && !(t && t.closest("button, a, input, textarea, select, label, #board, .board-frame, .char-tile")) && ev.cancelable) ev.preventDefault();
+  lastTouchEnd=now;
+},{capture:true,passive:false});
 function current() { return entries().find(e=>e.char===selected) || builtins[0]; }
 function persistCustom() {
   if (!writeStore(STORAGE_KEY,custom)) toast("本机无法保存，请导出字库备份");
@@ -2154,11 +2219,16 @@ function correctStroke(points) {
       const cheer=cheerHint(finishedToday?"daily":"complete",
         finishedToday?"":finishedFocus?"本轮重点练习完成。":"你写完了「"+selected+"」。");
       if (autoRead && audioUnlocked) playVoice(cheer.voice);
-      if ((activeGroup==="today" && !finishedToday) || (activeGroup==="focus" && !finishedFocus)) {
+      const special=activeGroup==="today" || activeGroup==="focus";
+      if ((activeGroup==="today" && !finishedToday) || (activeGroup==="focus" && !finishedFocus) ||
+          (!special && followingEntry(selected))) {
         const char=selected;
         advanceTimer=setTimeout(()=>{
-          if (token===generation && (activeGroup==="today" || activeGroup==="focus") && selected===char &&
-              !busy && !demo && $("libraryOverlay").hidden && $("editorOverlay").hidden) nextPractice();
+          if (token===generation && selected===char &&
+              !busy && !demo && $("libraryOverlay").hidden && $("editorOverlay").hidden) {
+            if (activeGroup==="today" || activeGroup==="focus") nextPractice();
+            else { const n=followingEntry(char); if (n) selectChar(n.char); }
+          }
         },2100);
       }
     } else {
@@ -2194,6 +2264,11 @@ function playDemo() {
 }
 $("resetBtn").addEventListener("click",resetPractice);
 $("demoBtn").addEventListener("click",playDemo);
+function followingEntry(char) {
+  const list=filterEntries($("cardSearch").value,visibleEntries());
+  const i=list.findIndex(e=>e.char===char);
+  return i>=0 && i<list.length-1 ? list[i+1] : null;
+}
 function nextPractice() {
   if (activeGroup==="focus" && focusQueue.every(c=>focusDone.has(c))) {
     openRecords("focus"); return;
@@ -2576,6 +2651,7 @@ window.addEventListener("focus",refreshDay);
 setInterval(refreshDay,60000);
 resetPractice();
 if (daily.done.length>=10) hint("小小书写家！今天的 10 个字都完成啦！",true);
+showStart();
 </script>
 </body>
 </html>
