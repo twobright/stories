@@ -42,8 +42,8 @@ body {
 .bubble { position:relative; display:inline-block; background:#fff; border-radius:20px; padding:9px 16px; font-size:clamp(15px,3.6vw,19px); font-weight:700; box-shadow:0 4px 0 #ffd3ea }
 .bubble:before { content:""; position:absolute; left:-9px; top:50%; margin-top:-8px; border:8px solid transparent; border-right-color:#fff; border-left:0 }
 
-/* 三个主入口 */
-.doors { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(10px,2.2vw,24px) }
+/* 四个主入口 */
+.doors { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(10px,2.2vw,24px) }
 .door {
   position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; text-decoration:none; color:#fff;
   border-radius:34px; padding:clamp(16px,3vw,26px) 16px clamp(18px,3vw,24px); min-height:clamp(280px,40vh,420px);
@@ -55,6 +55,7 @@ body {
 .door.words { --shadow:#d9367f; background:linear-gradient(160deg,#ff9fcd 0%,#ff63a8 100%) }
 .door.story { --shadow:#6f52d8; background:linear-gradient(160deg,#c4adff 0%,#8e72f2 100%) }
 .door.math { --shadow:#1f9c86; background:linear-gradient(160deg,#8ee8cf 0%,#35c2a6 100%) }
+.door.english { --shadow:#e0662a; background:linear-gradient(160deg,#ffc27a 0%,#ff8a4c 100%) }
 .door:before { content:""; position:absolute; inset:8px; border-radius:26px; border:2px dashed rgba(255,255,255,.55); pointer-events:none }
 .num {
   position:absolute; left:14px; top:12px; width:clamp(58px,13vw,80px); height:clamp(58px,13vw,80px); border-radius:50%;
@@ -70,7 +71,7 @@ body {
 .chip .stars { letter-spacing:1px; color:#ffb400 }
 .chip .stars .off { color:#e5d3de }
 .go { position:absolute; right:14px; top:16px; width:46px; height:46px; border-radius:50%; background:#fff; display:grid; place-items:center; box-shadow:0 4px 0 rgba(0,0,0,.14) }
-.door.words .go { color:var(--pink-d) } .door.story .go { color:var(--lav-d) } .door.math .go { color:#1f9c86 }
+.door.words .go { color:var(--pink-d) } .door.story .go { color:var(--lav-d) } .door.math .go { color:#1f9c86 } .door.english .go { color:#e0662a }
 .more { text-align:center; margin:22px 0 4px; font-size:15px; font-weight:700; color:#a65f95 }
 .more b { display:inline-block; margin:0 3px; animation:twinkle 2.6s ease-in-out infinite }
 @media (min-width:641px) {
@@ -81,14 +82,28 @@ body {
   .num { width:clamp(50px,6vw,72px); height:clamp(50px,6vw,72px); font-size:clamp(30px,4vw,44px) }
   .go { display:none }
 }
+@media (min-width:641px) and (orientation:portrait) {
+  .doors { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .hero { margin:0 0 12px }
+  .princess { width:clamp(90px,11vh,120px) }
+  .title-box h1 { font-size:clamp(34px,4.4vh,44px); margin:4px 0 }
+  .wrap { padding-top:12px }
+  .door { min-height:0; padding-top:12px; padding-bottom:14px }
+  .door .name { font-size:clamp(34px,5.4vw,50px) }
+  .door .sub { font-size:clamp(14px,2.2vw,19px) }
+  .chip { font-size:clamp(13px,1.9vw,17px) }
+  .art { width:min(62%,21vh,220px); margin:6px auto 4px }
+  .chips { margin-top:8px; min-height:0 }
+  .more { margin:14px 0 0 }
+}
 @media (min-width:641px) and (max-height:820px) {
   .hero { margin:0 0 10px }
   .princess { width:110px }
   .title-box h1 { font-size:40px; margin:4px 0 }
   .door { min-height:0; padding-top:12px; padding-bottom:14px }
-  .art { width:min(70%,200px); margin:6px auto 4px }
+  .art { width:min(70%,180px); margin:6px auto 4px }
   .chips { margin-top:6px; min-height:0 }
-  .more { margin:24px 0 0 }
+  .more { margin:14px 0 0 }
   .wrap { padding-top:12px }
 }
 @media (max-width:640px) {
@@ -110,6 +125,15 @@ body {
   .chips { justify-content:center; margin-top:8px; min-height:0 }
   .chip { padding:4px 10px; font-size:13px }
   .num { left:8px; top:8px; width:50px; height:50px; font-size:30px; border-width:3px }
+  .princess { width:64px }
+  .title-box h1 { font-size:30px; margin:2px 0 4px }
+  .hero { margin-bottom:8px }
+  .door { padding-top:6px; padding-bottom:8px }
+  .art { width:30%; margin-top:0; margin-bottom:0 }
+  .chips { margin-top:4px }
+  .door .name { font-size:30px }
+  .more { display:none }
+  body { padding-bottom:12px }
   .go { display:none }
 }
 @media (prefers-reduced-motion:reduce) { *,*:before,*:after { animation:none !important; transition:none !important } }
@@ -244,6 +268,27 @@ body {
         <div class="name">数学</div>
         <div class="sub">搭积木，算一算</div>
         <div class="chips"><span class="chip">🧮 加减法</span></div>
+      </div>
+    </a>
+    <!-- 4 英语 -->
+    <a class="door english" href="english.html" aria-label="4，英语">
+      <span class="num" aria-hidden="true">4</span>
+      <span class="go" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+      <svg class="art" viewBox="0 0 240 200" aria-hidden="true">
+        <ellipse cx="120" cy="192" rx="90" ry="6" fill="rgba(0,0,0,.12)"/>
+        <path d="M44 28 H196 a24 24 0 0 1 24 24 V112 a24 24 0 0 1 -24 24 H120 L84 176 V136 H44 a24 24 0 0 1 -24 -24 V52 a24 24 0 0 1 24 -24Z" fill="#fff" stroke="#ffe0c4" stroke-width="5" stroke-linejoin="round"/>
+        <g font-family="Arial Rounded MT Bold,Arial,sans-serif" font-size="68" font-weight="900" text-anchor="middle" stroke="#fff" stroke-width="1">
+          <text x="70" y="110" fill="#ff5a5a" transform="rotate(-8 70 90)">A</text>
+          <text x="124" y="110" fill="#3aa0ff">B</text>
+          <text x="180" y="108" fill="#35c26a" transform="rotate(8 180 90)">C</text>
+        </g>
+        <path d="M206 6 l5 11 11 1 -8 8 3 11 -11 -6 -11 6 3 -11 -8 -8 11 -1Z" fill="#ffd23d" stroke="#fff" stroke-width="2"/>
+        <circle cx="26" cy="150" r="5" fill="#fff"/><circle cx="214" cy="160" r="4" fill="#fff"/>
+      </svg>
+      <div class="text">
+        <div class="name">英语</div>
+        <div class="sub">听一听，说一说</div>
+        <div class="chips"><span class="chip">🔤 ABC</span></div>
       </div>
     </a>
   </nav>
